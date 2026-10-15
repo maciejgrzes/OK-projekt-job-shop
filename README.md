@@ -2,7 +2,7 @@
 
 ## 1. Wczytywanie danych
 
-- [x] Zaimplementować wczytywanie instancji OR-Library (`jobshop1.txt`).
+- [x] Zaimplementować wczytywanie instancji orlib
 - [x] Zaimplementować wczytywanie instancji Taillarda.
 - [x] Odczytywać liczbę zadań i maszyn.
 - [ ] Zapisywać kolejność operacji w każdym zadaniu.
@@ -23,7 +23,7 @@
   - [ ] Operacje o czasie wykonania `0` są uwzględnione w wyniku.
 - [ ] Przygotować wspólny format zapisu wyników dla obu algorytmów.
 
-## 3. Algorytm zachłanny (Greedy)
+## 3. Algorytm zachłanny (Greedy) rozwiązanie 1
 
 - [ ] Określić, które operacje mogą zostać w danym momencie zaplanowane.
 - [ ] Wybrać regułę priorytetu operacji, np. najkrótszy czas wykonania.
@@ -33,7 +33,7 @@
 - [ ] Sprawdzić poprawność wygenerowanego harmonogramu.
 - [ ] Zmierzyć czas działania i długość harmonogramu.
 
-## 4. Symulowane wyżarzanie (Simulated Annealing, SA)
+## 4. Symulowane wyżarzanie (Simulated Annealing, SA, metaheurystyka) rozwiązanie 2
 
 - [ ] Wykorzystać algorytm zachłanny do wygenerowania rozwiązania początkowego.
 - [ ] Opracować reprezentację rozwiązania umożliwiającą jego modyfikowanie.
@@ -73,13 +73,3 @@
 - [ ] Przygotować tabele z wynikami pomiarów.
 - [ ] Opisać wykorzystane parametry i konfiguracje algorytmów.
 - [ ] Sformułować wnioski dotyczące jakości rozwiązań i czasu działania.
-
-## 7. Sprawozdanie
-
-- [ ] Opisać problem szeregowania zadań (*Job-Shop Scheduling Problem*).
-- [ ] Opisać zastosowany algorytm zachłanny.
-- [ ] Opisać algorytm symulowanego wyżarzania.
-- [ ] Wyjaśnić sposób reprezentacji rozwiązań i generowania sąsiednich harmonogramów.
-- [ ] Przedstawić wyniki testów i pomiarów.
-- [ ] Porównać oba algorytmy pod względem czasu działania i jakości rozwiązań.
-- [ ] Podsumować wyniki i wskazać możliwe usprawnienia.
