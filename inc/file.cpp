@@ -5,7 +5,7 @@
 #include <iostream>
 using namespace std;
 
-void Data::get_data_orlib(string file_name) {
+void Data::get_data_orlib(string file_name, int num_jobs) {
     ifstream file(file_name);
 
     if (!file) {
@@ -35,15 +35,27 @@ void Data::get_data_orlib(string file_name) {
         return;
     }
 
+    //Limit to the N first tasks
+    int file_jobs = jobs;
+    if (num_jobs > 0 && num_jobs < file_jobs) {
+        jobs = num_jobs;
+    }
+
     map data(
         jobs, vector<pair<int, int>>(machines)
     );
 
-    for (int j = 0; j < jobs; j++) {
+    for (int j = 0; j < file_jobs; j++) {
         for (int op = 0; op < machines; op++) {
-            if (!(file >> data[j][op].first >> data[j][op].second)) {
+            int machine_id, time_val;
+            if (!(file >> machine_id >> time_val)) {
                 cerr << "Invalid or incomplete instance data\n";
                 return;
+            }
+
+            //Save the data only for the first N tasks
+            if (j < jobs) {
+                data[j][op] = {machine_id, time_val};
             }
         }
     }
@@ -52,7 +64,7 @@ void Data::get_data_orlib(string file_name) {
 }
 
 
-void Data::get_data_taillard(string file_name)
+void Data::get_data_taillard(string file_name, int num_jobs)
 {
     ifstream file(file_name);
 
@@ -78,6 +90,11 @@ void Data::get_data_taillard(string file_name)
         return;
     }
 
+    int file_jobs = jobs;
+    if (num_jobs > 0 && num_jobs < file_jobs){
+        jobs = num_jobs; //Limit 
+    }
+
     vector<vector<int>> times(
         jobs, vector<int>(machines)
     );
@@ -95,7 +112,7 @@ void Data::get_data_taillard(string file_name)
         return;
     }
 
-    for (int j = 0; j < jobs; j++)
+    for (int j = 0; j < file_jobs; j++)
     {
         for (int op = 0; op < machines; op++)
         {
@@ -115,7 +132,7 @@ void Data::get_data_taillard(string file_name)
         return;
     }
 
-    for (int j = 0; j < jobs; j++)
+    for (int j = 0; j < file_jobs; j++)
     {
         for (int op = 0; op < machines; op++)
         {

@@ -10,6 +10,6 @@ struct Data {
     int machines;
     map machine_time;
 
-    void get_data_orlib(std::string file_name);
-    void get_data_taillard(std::string file_name);
+    void get_data_orlib(std::string file_name, int num_jobs = 0);
+    void get_data_taillard(std::string file_name, int num_jobs = 0);
 };
