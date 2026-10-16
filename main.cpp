@@ -2,15 +2,31 @@
 #include <iostream>
 using namespace std;
 
-int main (int argc, char *argv[]) {
+int main () {
     Data test{};
 
-    test.get_data_taillard("./taillard/tai20_20.txt");
+    test.get_data_taillard("./taillard/tai01.txt");
 
-    for (int i = 0; i < 10; i++) {
-        for (int j = 0; j < 10; j++) {
-            cout << test.machine_time[i][j].first << " " << test.machine_time[i][j].second << endl;
+    for (int i = 0; i < test.jobs; i++) {
+        for (int j = 0; j < test.machines; j++) {
+            cout << test.machine_time[i][j].first << " " << test.machine_time[i][j].second << " ";
         }
+        cout << endl;
+        cout << endl;
+    }
+
+    cout << endl;
+    cout << endl;
+    cout << endl;
+
+    test.get_data_orlib("./orlib/yn1.txt");
+
+    for (int i = 0; i < test.jobs; i++) {
+        for (int j = 0; j < test.machines; j++) {
+            cout << test.machine_time[i][j].first << " " << test.machine_time[i][j].second << " ";
+        }
+        cout << endl;
+        cout << endl;
     }
 
     return 0;

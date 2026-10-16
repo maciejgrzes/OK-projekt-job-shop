@@ -41,7 +41,7 @@ void Data::get_data_orlib(string file_name, int num_jobs) {
         jobs = num_jobs;
     }
 
-    map data(
+    machine_time.assign(
         jobs, vector<pair<int, int>>(machines)
     );
 
@@ -55,69 +55,57 @@ void Data::get_data_orlib(string file_name, int num_jobs) {
 
             //Save the data only for the first N tasks
             if (j < jobs) {
-                data[j][op] = {machine_id, time_val};
+                machine_time[j][op] = {machine_id, time_val};
             }
         }
     }
-
-    machine_time = data;
 }
 
 
-void Data::get_data_taillard(string file_name, int num_jobs)
-{
+void Data::get_data_taillard(string file_name, int num_jobs) {
     ifstream file(file_name);
 
-    if (!file)
-    {
+    if (!file) {
         cerr << "Could not open file\n";
         return;
     }
 
-    string line;
-
-    // Skip the descriptive header
-    getline(file, line);
-
-    int timeSeed, machineSeed;
-    int upperBound, lowerBound;
-
-    if (!(file >> jobs >> machines
-               >> timeSeed >> machineSeed
-               >> upperBound >> lowerBound))
-    {
+    if (!(file >> jobs >> machines)) {
         cerr << "Could not read metadata\n";
         return;
     }
+
+    cerr << "jobs = " << jobs << ", machines = " << machines << '\n';
+
+    string line;
+    getline(file >> ws, line);
 
     int file_jobs = jobs;
     if (num_jobs > 0 && num_jobs < file_jobs){
         jobs = num_jobs; //Limit 
     }
 
+    cerr << "Allocating " << jobs << " jobs, " << machines << " machines\n";
+
     vector<vector<int>> times(
-        jobs, vector<int>(machines)
+        file_jobs, vector<int>(machines)
     );
 
     vector<vector<int>> machine(
-        jobs, vector<int>(machines)
+        file_jobs, vector<int>(machines)
     );
 
     string section;
     file >> section; // Times
 
-    if (section != "Times")
-    {
+    if (section != "Times") {
         cerr << "Expected Times section\n";
         return;
     }
 
-    for (int j = 0; j < file_jobs; j++)
-    {
-        for (int op = 0; op < machines; op++)
-        {
-            if (!(file >> times[j][op]))
-            {
+    for (int j = 0; j < file_jobs; j++) {
+        for (int op = 0; op < machines; op++) {
+            if (!(file >> times[j][op])) {
                 cerr << "Failed to read processing times\n";
                 return;
             }
@@ -126,32 +114,28 @@ void Data::get_data_taillard(string file_name, int num_jobs)
 
     file >> section; // Machines
 
-    if (section != "Machines")
-    {
+    if (section != "Machines") {
         cerr << "Expected Machines section\n";
         return;
     }
 
-    for (int j = 0; j < file_jobs; j++)
-    {
-        for (int op = 0; op < machines; op++)
-        {
-            if (!(file >> machine[j][op]))
-            {
+    for (int j = 0; j < file_jobs; j++) {
+        for (int op = 0; op < machines; op++) {
+            if (!(file >> machine[j][op])) {
                 cerr << "Failed to read machine assignments\n";
                 return;
             }
         }
     }
 
+
+    // Change the data format to match the orlib format 
     machine_time.assign(
         jobs, vector<pair<int, int>>(machines)
     );
 
-    for (int j = 0; j < jobs; j++)
-    {
-        for (int op = 0; op < machines; op++)
-        {
+    for (int j = 0; j < jobs; j++) {
+        for (int op = 0; op < machines; op++) {
             machine_time[j][op] = {
                 machine[j][op],
                 times[j][op]
