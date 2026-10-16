@@ -5,11 +5,11 @@
 - [x] Zaimplementować wczytywanie instancji orlib
 - [x] Zaimplementować wczytywanie instancji Taillarda.
 - [x] Odczytywać liczbę zadań i maszyn.
-- [ ] Zapisywać kolejność operacji w każdym zadaniu.
-- [ ] Zapisywać dla każdej operacji numer maszyny i czas wykonania.
-- [ ] Obsłużyć operacje o czasie wykonania równym `0`.
-- [ ] Obsłużyć przypadki, w których zadanie wraca na wcześniej odwiedzoną maszynę.
-- [ ] Dodać możliwość przetwarzania tylko pierwszych `N` zadań.
+- [x] Zapisywać kolejność operacji w każdym zadaniu.
+- [x] Zapisywać dla każdej operacji numer maszyny i czas wykonania.
+- [x] Obsłużyć operacje o czasie wykonania równym `0`.
+- [x] Obsłużyć przypadki, w których zadanie wraca na wcześniej odwiedzoną maszynę. 
+- [x] Dodać możliwość przetwarzania tylko pierwszych `N` zadań.
 
 ## 2. Wspólna reprezentacja harmonogramu
 
