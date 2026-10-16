@@ -13,9 +13,9 @@
 
 ## 2. Wspólna reprezentacja harmonogramu
 
-- [ ] Opracować strukturę przechowującą harmonogram.
-- [ ] Zapisywać czasy rozpoczęcia i zakończenia operacji.
-- [ ] Zaimplementować obliczanie długości harmonogramu (*makespan*).
+- [x] Opracować strukturę przechowującą harmonogram.
+- [x] Zapisywać czasy rozpoczęcia i zakończenia operacji.
+- [x] Zaimplementować obliczanie długości harmonogramu (*makespan*).
 - [ ] Zaimplementować sprawdzanie poprawności harmonogramu:
   - [ ] Operacje w każdym zadaniu zachowują kolejność technologiczną.
   - [ ] Dwie operacje nie wykonują się jednocześnie na tej samej maszynie.
