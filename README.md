@@ -9,7 +9,7 @@
 - [ ] Zapisywać dla każdej operacji numer maszyny i czas wykonania.
 - [ ] Obsłużyć operacje o czasie wykonania równym `0`.
 - [ ] Obsłużyć przypadki, w których zadanie wraca na wcześniej odwiedzoną maszynę.
-- [ ] Dodać możliwość przetwarzania tylko pierwszych `N` zadań.
+- [x] Dodać możliwość przetwarzania tylko pierwszych `N` zadań.
 
 ## 2. Wspólna reprezentacja harmonogramu
 
@@ -25,13 +25,13 @@
 
 ## 3. Algorytm zachłanny (Greedy) rozwiązanie 1
 
-- [ ] Określić, które operacje mogą zostać w danym momencie zaplanowane.
-- [ ] Wybrać regułę priorytetu operacji, np. najkrótszy czas wykonania.
-- [ ] Wyznaczać najwcześniejszy możliwy czas rozpoczęcia operacji.
-- [ ] Aktualizować dostępność maszyn i postęp realizacji zadań.
-- [ ] Powtarzać proces, aż wszystkie operacje zostaną zaplanowane.
-- [ ] Sprawdzić poprawność wygenerowanego harmonogramu.
-- [ ] Zmierzyć czas działania i długość harmonogramu.
+- [x] Określić, które operacje mogą zostać w danym momencie zaplanowane.
+- [x] Wybrać regułę priorytetu operacji, np. najkrótszy czas wykonania.
+- [x] Wyznaczać najwcześniejszy możliwy czas rozpoczęcia operacji.
+- [x] Aktualizować dostępność maszyn i postęp realizacji zadań.
+- [x] Powtarzać proces, aż wszystkie operacje zostaną zaplanowane.
+- [x] Sprawdzić poprawność wygenerowanego harmonogramu.
+- [x] Zmierzyć czas działania i długość harmonogramu.
 
 ## 4. Symulowane wyżarzanie (Simulated Annealing, SA, metaheurystyka) rozwiązanie 2
 
