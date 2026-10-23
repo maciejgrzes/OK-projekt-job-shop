@@ -16,12 +16,12 @@
 - [x] Opracować strukturę przechowującą harmonogram.
 - [x] Zapisywać czasy rozpoczęcia i zakończenia operacji.
 - [x] Zaimplementować obliczanie długości harmonogramu (*makespan*).
-- [ ] Zaimplementować sprawdzanie poprawności harmonogramu:
-  - [ ] Operacje w każdym zadaniu zachowują kolejność technologiczną.
-  - [ ] Dwie operacje nie wykonują się jednocześnie na tej samej maszynie.
-  - [ ] Czasy rozpoczęcia operacji są nieujemne.
-  - [ ] Operacje o czasie wykonania `0` są uwzględnione w wyniku.
-- [ ] Przygotować wspólny format zapisu wyników dla obu algorytmów.
+- [x] Zaimplementować sprawdzanie poprawności harmonogramu:
+  - [x] Operacje w każdym zadaniu zachowują kolejność technologiczną.
+  - [x] Dwie operacje nie wykonują się jednocześnie na tej samej maszynie.
+  - [x] Czasy rozpoczęcia operacji są nieujemne.
+  - [x] Operacje o czasie wykonania `0` są uwzględnione w wyniku.
+- [x] Przygotować wspólny format zapisu wyników dla obu algorytmów.
 
 ## 3. Algorytm zachłanny (Greedy) rozwiązanie 1
 

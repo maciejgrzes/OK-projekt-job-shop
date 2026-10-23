@@ -10,10 +10,16 @@ struct Scheduled_operation {
 
 struct Schedule {
     std::vector<std::vector<Scheduled_operation>> jobs;
-    int makespan;
+    int makespan = 0;
 
     void calculate_makespan();
 
-    // Constructor that imports the data read from the file
-    Schedule(const Data& data); 
+    // Create an empty schedule for the given data
+    Schedule(const Data& data);
+
+    // Check whether the schedule is valid
+    bool is_valid(const Data& data) const;
+
+    // Print the schedule to standard output
+    void print_results() const;
 };
