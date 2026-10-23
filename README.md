@@ -35,19 +35,19 @@
 
 ## 4. Symulowane wyżarzanie (Simulated Annealing, SA, metaheurystyka) rozwiązanie 2
 
-- [ ] Wykorzystać algorytm zachłanny do wygenerowania rozwiązania początkowego.
-- [ ] Opracować reprezentację rozwiązania umożliwiającą jego modyfikowanie.
-- [ ] Zaimplementować operator sąsiedztwa, który zmienia kolejność operacji lub ich priorytety.
-- [ ] Zapewnić, że wygenerowane rozwiązania respektują ograniczenia problemu.
-- [ ] Obliczać długość harmonogramu dla nowych rozwiązań.
-- [ ] Akceptować rozwiązania poprawiające wynik.
-- [ ] Umożliwić probabilistyczną akceptację gorszych rozwiązań.
-- [ ] Ustalić temperaturę początkową.
-- [ ] Zaimplementować schemat obniżania temperatury.
-- [ ] Ustalić warunek zakończenia algorytmu.
-- [ ] Zapamiętywać najlepsze znalezione rozwiązanie.
+- [x] Wykorzystać algorytm zachłanny do wygenerowania rozwiązania początkowego.
+- [x] Opracować reprezentację rozwiązania umożliwiającą jego modyfikowanie.
+- [x] Zaimplementować operator sąsiedztwa, który zmienia kolejność operacji lub ich priorytety.
+- [x] Zapewnić, że wygenerowane rozwiązania respektują ograniczenia problemu.
+- [x] Obliczać długość harmonogramu dla nowych rozwiązań.
+- [x] Akceptować rozwiązania poprawiające wynik.
+- [x] Umożliwić probabilistyczną akceptację gorszych rozwiązań.
+- [x] Ustalić temperaturę początkową.
+- [x] Zaimplementować schemat obniżania temperatury.
+- [x] Ustalić warunek zakończenia algorytmu.
+- [x] Zapamiętywać najlepsze znalezione rozwiązanie.
 - [ ] Przetestować różne parametry algorytmu.
-- [ ] Zmierzyć czas działania i długość najlepszego harmonogramu.
+- [x] Zmierzyć czas działania i długość najlepszego harmonogramu.
 
 ## 5. Uruchamianie programu i format wyników
 
