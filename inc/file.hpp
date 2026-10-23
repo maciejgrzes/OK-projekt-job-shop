@@ -3,6 +3,7 @@
 #include <utility>
 #include <vector>
 
+// the first member of "pair" is the machine nubmer the second is processing time
 typedef std::vector<std::vector<std::pair<int, int>>> map;
 
 struct Data {

@@ -1,6 +1,5 @@
 #include "file.hpp"
 #include <fstream>
-#include <sstream>
 #include <string>
 #include <iostream>
 using namespace std;
@@ -13,39 +12,22 @@ void Data::get_data_orlib(string file_name, int num_jobs) {
         return;
     }
 
-    string line;
-    bool found = false;
-
-    while (getline(file, line)) {
-        // Check if this line contains the dimensions
-        istringstream dimensions(line);
-
-        if (dimensions >> jobs >> machines) {
-            string extra;
-
-            if (!(dimensions >> extra)) {
-                found = true;
-                break;
-            }
-        }
-    }
-
-    if (!found) {
-        cerr << "Could not find instance dimensions\n";
+    if (!(file >> jobs >> machines)) {
+        cerr << "Could not read metadata\n";
         return;
     }
 
-    //Limit to the N first tasks
+    // Limit to the N first tasks
     int file_jobs = jobs;
     if (num_jobs > 0 && num_jobs < file_jobs) {
         jobs = num_jobs;
     }
 
-    map data(
+    machine_time.assign(
         jobs, vector<pair<int, int>>(machines)
     );
 
-    for (int j = 0; j < file_jobs; j++) {
+    for (int j = 0; j < jobs; j++) {
         for (int op = 0; op < machines; op++) {
             int machine_id, time_val;
             if (!(file >> machine_id >> time_val)) {
@@ -53,42 +35,27 @@ void Data::get_data_orlib(string file_name, int num_jobs) {
                 return;
             }
 
-            //Save the data only for the first N tasks
-            if (j < jobs) {
-                data[j][op] = {machine_id, time_val};
-            }
+            machine_time[j][op] = {machine_id, time_val};
         }
     }
-
-    machine_time = data;
 }
 
 
-void Data::get_data_taillard(string file_name, int num_jobs)
-{
+void Data::get_data_taillard(string file_name, int num_jobs) {
     ifstream file(file_name);
 
-    if (!file)
-    {
+    if (!file) {
         cerr << "Could not open file\n";
         return;
     }
 
-    string line;
-
-    // Skip the descriptive header
-    getline(file, line);
-
-    int timeSeed, machineSeed;
-    int upperBound, lowerBound;
-
-    if (!(file >> jobs >> machines
-               >> timeSeed >> machineSeed
-               >> upperBound >> lowerBound))
-    {
+    if (!(file >> jobs >> machines)) {
         cerr << "Could not read metadata\n";
         return;
     }
+
+    string line;
+    getline(file >> ws, line);
 
     int file_jobs = jobs;
     if (num_jobs > 0 && num_jobs < file_jobs){
@@ -106,52 +73,51 @@ void Data::get_data_taillard(string file_name, int num_jobs)
     string section;
     file >> section; // Times
 
-    if (section != "Times")
-    {
-        cerr << "Expected Times section\n";
+    if (section != "Times") {
+        cerr << "Expected Times section, got: " << section << "\n";
         return;
     }
 
-    for (int j = 0; j < file_jobs; j++)
-    {
-        for (int op = 0; op < machines; op++)
-        {
-            if (!(file >> times[j][op]))
-            {
+    for (int j = 0; j < jobs; j++) {
+        for (int op = 0; op < machines; op++) {
+            if (!(file >> times[j][op])) {
                 cerr << "Failed to read processing times\n";
                 return;
             }
         }
+        getline(file, line); // consume the rest of this row
     }
+
+    // Skip remaining jobs if  we dont need to process them
+    for (int i = jobs; i < file_jobs; i++)
+        getline(file, line);
+
 
     file >> section; // Machines
 
-    if (section != "Machines")
-    {
-        cerr << "Expected Machines section\n";
+    if (section != "Machines") {
+        cerr << "Expected Machines section, got: " << section << "\n";
         return;
     }
 
-    for (int j = 0; j < file_jobs; j++)
-    {
-        for (int op = 0; op < machines; op++)
-        {
-            if (!(file >> machine[j][op]))
-            {
+    for (int j = 0; j < jobs; j++) {
+        for (int op = 0; op < machines; op++) {
+            if (!(file >> machine[j][op])) {
                 cerr << "Failed to read machine assignments\n";
                 return;
             }
         }
     }
 
+
+    // Change the data format to match the orlib format 
+    // so that both data sets can go into the same data structure
     machine_time.assign(
         jobs, vector<pair<int, int>>(machines)
     );
 
-    for (int j = 0; j < jobs; j++)
-    {
-        for (int op = 0; op < machines; op++)
-        {
+    for (int j = 0; j < jobs; j++) {
+        for (int op = 0; op < machines; op++) {
             machine_time[j][op] = {
                 machine[j][op],
                 times[j][op]
