@@ -90,4 +90,5 @@ int main (int argc, char* argv[]) {
     }
 
     schedule.print_results();
+    return 0;
 }
