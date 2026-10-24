@@ -1,11 +1,9 @@
-#include "file.hpp"
+#include "../file.hpp"
 #include "sa.hpp"
 #include <vector>
 #include <cmath>
 #include <algorithm>
-#include <cstdlib>
 #include <chrono>
-#include <iostream>
 #include <random>
 
 using namespace std;
@@ -66,7 +64,7 @@ void evaluate(Solution& sol, const Data& data) {
 
 
 
-void simulated_annealing(const Data& data){
+Solution simulated_annealing(const Data& data){
     auto start_clock = chrono::high_resolution_clock::now();
 
     //podkluczic greedy!!!!!
@@ -123,14 +121,5 @@ void simulated_annealing(const Data& data){
     chrono::duration<double, milli> elapsed = stop_clock - start_clock;
 
     //results
-    cout << best_sol.makespan << "\n";
-
-    for (int j = 0; j < data.jobs; j++) {
-        for (int op = 0; op < data.machines; op++) {
-            cout << best_sol.start_time[j][op] << (op == data.machines - 1 ? "" : " ");
-        }
-        cout << "\n";
-    }
-    cout << "\n[INFO] The best Makespan (SA): " << best_sol.makespan << "\n";
-    cout << "[INFO] The duration of the SA: " << elapsed.count() << " ms\n";
+    return best_sol;
 }

@@ -1,5 +1,5 @@
 #pragma once
-#include "file.hpp"
+#include "../file.hpp"
 #include <vector>
 
 struct Solution {
@@ -8,4 +8,4 @@ struct Solution {
     std::vector<std::vector<int>> start_times;
 };
 
-void simulated_annealing(const Data& data);
+Solution simulated_annealing(const Data& data);

@@ -51,18 +51,18 @@
 
 ## 5. Uruchamianie programu i format wyników
 
-- [ ] Umożliwić uruchamianie programu z poziomu terminala.
-- [ ] Obsłużyć argumenty wiersza poleceń, np. nazwę pliku i liczbę zadań.
-- [ ] Wypisywać długość harmonogramu (*makespan*) w pierwszej linii.
-- [ ] Wypisywać po jednej linii na każde zadanie.
-- [ ] W każdej linii wypisywać czasy rozpoczęcia operacji w kolejności technologicznej.
-- [ ] Uwzględnić wszystkie operacje, również te o czasie wykonania `0`.
-- [ ] Nie modyfikować plików wejściowych.
-- [ ] Zapewnić kompilację za pomocą `g++` w systemie Linux lub Cygwin.
+- [x] Umożliwić uruchamianie programu z poziomu terminala.
+- [x] Obsłużyć argumenty wiersza poleceń, np. nazwę pliku i liczbę zadań.
+- [x] Wypisywać długość harmonogramu (*makespan*) w pierwszej linii.
+- [x] Wypisywać po jednej linii na każde zadanie.
+- [x] W każdej linii wypisywać czasy rozpoczęcia operacji w kolejności technologicznej.
+- [x] Uwzględnić wszystkie operacje, również te o czasie wykonania `0`.
+- [x] Nie modyfikować plików wejściowych.
+- [x] Zapewnić kompilację za pomocą `g++` w systemie Linux lub Cygwin.
 
 ## 6. Testowanie i pomiary
 
-- [ ] Przetestować wczytywanie danych dla obu formatów.
+- [x] Przetestować wczytywanie danych dla obu formatów.
 - [ ] Sprawdzić poprawność harmonogramów na instancjach `fs1`, `fs2` i `fs3`.
 - [ ] Przetestować rozwiązanie dla instancji `Tai70`.
 - [ ] Sprawdzić, czy dla `Tai70` długość harmonogramu spełnia wymaganie pierwszego kwartylu: **3387**.

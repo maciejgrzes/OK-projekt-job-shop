@@ -1,4 +1,5 @@
 #pragma once
-#include "file.hpp"
+#include "../file.hpp"
+#include "sa.hpp"
 
-void greedy(const Data& data);
+Solution greedy(const Data& data);

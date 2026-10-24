@@ -113,3 +113,17 @@ void Schedule::print_results() const {
         cout << endl;
     }
 }
+
+void Schedule::get_solution(const Solution& solution, const Data& data) {
+    for (int j = 0; j < data.jobs; j++) {
+        for (int op = 0; op < data.machines; op++) {
+            int start = solution.start_times[j][op];
+            int duration = data.machine_time[j][op].second;
+
+            jobs[j][op].start = start;
+            jobs[j][op].end = start + duration;
+        }
+    }
+
+    calculate_makespan();
+}

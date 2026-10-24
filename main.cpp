@@ -1,43 +1,93 @@
 #include "inc/file.hpp"
 #include "inc/schedule.hpp"
+#include "inc/varya/greedy.hpp"
+#include "inc/varya/sa.hpp"
+#include <fstream>
 #include <iostream>
+#include <string>
 using namespace std;
 
-int main () {
-    Data test{};
+enum class data_format {ORLIB, TAILLARD};
+enum class algorithm {GREEDY, SA};
 
-    // test.get_data_taillard("./taillard/tai01.txt", 1);
-    //
-    // for (int i = 0; i < test.jobs; i++) {
-    //     for (int j = 0; j < test.machines; j++) {
-    //         cout << test.machine_time[i][j].first << " " << test.machine_time[i][j].second << " ";
-    //     }
-    //     cout << endl;
-    //     cout << endl;
-    // }
-    //
-    // cout << endl;
-    // cout << endl;
-    // cout << endl;
+int main (int argc, char* argv[]) {
 
-    test.get_data_orlib("./orlib/yn1.txt", 1);
+    data_format data_flag;
+    algorithm alg;
+    string file_path = "";
+    int num_of_jobs = 0;
 
-    for (int i = 0; i < test.jobs; i++) {
-        for (int j = 0; j < test.machines; j++) {
-            cout << test.machine_time[i][j].first << " " << test.machine_time[i][j].second << " ";
+    // Parsing the values from execution arguments
+    for (int i = 0; i < argc; i++) {
+        if (string(argv[i]) == "-o" || string(argv[i]) == "--orlib") {
+            data_flag = data_format::ORLIB;       
+        } else if (string(argv[i]) == "-t" || string(argv[i]) == "--taillard") {
+            data_flag = data_format::TAILLARD;
+        } else if ( ( string(argv[i]) == "-f" || string(argv[i]) == "--file" ) && i + 1 <= argc) {
+            file_path = argv[i+1];
+            ifstream file(file_path);
+            if (!file) {
+                cerr << "Invalid file path!" << '\n'; 
+                return 1;
+            }
+        } else if (string(argv[i]) == "-g" || string(argv[i]) == "--greedy") {
+            alg = algorithm::GREEDY;
+        } else if (string(argv[i]) == "-sa" || string(argv[i]) == "--simulated-annealing") {
+            alg = algorithm::SA;
+        } else if ( ( string(argv[i]) == "-n" || string(argv[i]) == "--number" ) && i + 1 <= argc) {
+            num_of_jobs = stoi(argv[i+1]);
+        } else if (string(argv[i]) == "-h" || string(argv[i]) == "--help") {
+            cout << "arguments:" << '\n';
+            cout << "-o | --orlib -> get data from orlib format" << '\n';
+            cout << "-t | --taillard -> get data from taillard format" << '\n';
+            cout << "-f <FILE PATH> | --file <FILE PATH> -> data file (orlib or taillard)" << '\n';
+            cout << "-n <number> | --number <number> -> number of jobs to parse" << '\n';
+            cout << "-g | --greedy -> use the greedy algorithm" << '\n';
+            cout << "-sa | --simulated-annealing -> use the simulated annealing algorithm" << '\n';
+            cout << "-h | --help -> print all available arguments (this message)" << '\n';
+            return 0;
         }
-        cout << endl;
-        cout << endl;
     }
 
-    Schedule test_schedule(test);
-    cout << test_schedule.is_valid(test) << endl;
+    Data data{};
 
-    cout << test_schedule.makespan << endl;
-    cout << endl;
-    
-    test_schedule.print_results();
+    if (data_flag == data_format::ORLIB) {
+        data.get_data_orlib(file_path, num_of_jobs);
+    } else if (data_flag == data_format::TAILLARD) {
+        data.get_data_taillard(file_path, num_of_jobs);
+    } else {
+        cerr << "Invalid data format flag" << '\n';
+        return 1;
+    }
+
+    Solution solution;
+
+    Schedule schedule(data);
 
 
-    return 0;
+    if (alg == algorithm::GREEDY) {
+        solution = greedy(data);
+    } else if (alg == algorithm::SA) {
+        solution = simulated_annealing(data);
+    } else {
+        cerr << "Invalid algorithm flag" << '\n'; 
+        return 1;
+    }
+
+    schedule.get_solution(solution, data);
+    schedule.calculate_makespan();
+
+    if (!schedule.is_valid(data)) {
+        cerr << "Invalid schedule" << '\n';
+        return 1;
+    }
+
+    if (schedule.makespan != solution.makespan) {
+        cerr << "ERROR: Makespan mismatch!\n";
+        cerr << "Algorithm: " << solution.makespan << "\n";
+        cerr << "Schedule: " << schedule.makespan << "\n";
+        return 1;
+    }
+
+    schedule.print_results();
 }

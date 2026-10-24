@@ -1,5 +1,7 @@
 #include "greedy.hpp"
-#include "file.hpp"
+#include "../file.hpp"
+#include "sa.hpp"
+#include <cstdlib>
 #include <vector>
 #include <algorithm>
 #include <iostream>
@@ -7,7 +9,7 @@
 
 using namespace std;
 
-void greedy(const Data& data) {
+Solution greedy(const Data& data) {
     auto start_clock = chrono::high_resolution_clock::now();
 
     int num_jobs = data.jobs;
@@ -15,7 +17,7 @@ void greedy(const Data& data) {
 
     if(num_jobs == 0 || num_machines == 0) {
         cerr << "No data to process!\n";
-        return;
+        exit(1);
     }
 
     vector<int> next_op(num_jobs, 0);
@@ -34,6 +36,8 @@ void greedy(const Data& data) {
     int total_operations = num_jobs * num_machines;
     int scheduled_operations = 0;
 
+    vector<int> sequence;
+    sequence.reserve(total_operations);
 
     while (scheduled_operations < total_operations){
         int chosen_job = -1;
@@ -41,7 +45,6 @@ void greedy(const Data& data) {
 
         for (int j = 0; j < num_jobs; j++) {
             if (next_op[j] < num_machines) {
-                int machine = data.machine_time[j][next_op[j]].first;
                 int duration = data.machine_time[j][next_op[j]].second;
 
                 //priority rule SPT
@@ -69,26 +72,24 @@ void greedy(const Data& data) {
         job_ready_time[chosen_job] = finish_time;
         next_op[chosen_job]++;
         scheduled_operations++;
+        sequence.push_back(chosen_job);
     }
 
     auto stop_clock = chrono::high_resolution_clock::now();
     chrono::duration<double, milli> elapsed = stop_clock - start_clock;
 
-    int makespan = 0;
-    for (int j = 0; j < num_jobs; j++) {
-        makespan = max(makespan, job_ready_time[j]);
-    }
+    Solution solution;
 
-    cout << makespan << "\n";
+    solution.makespan = 0;
 
     for (int j = 0; j < num_jobs; j++) {
-        for (int op = 0; op < num_machines; op++) {
-            cout << start_times[j][op] << (op == num_machines - 1 ? "" : " ");
-        }
-        cout << "\n";
+        solution.makespan = max(solution.makespan, job_ready_time[j]);
     }
 
-    cerr << "\n[INFO] Algorithm execution time: " << elapsed.count() << " ms\n";
+    solution.start_times = start_times;
+    solution.sequence = sequence;
+
+    return solution;
 
 }
 
