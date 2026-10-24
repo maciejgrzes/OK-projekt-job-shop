@@ -45,6 +45,8 @@ int main (int argc, char* argv[]) {
             cout << "-g | --greedy -> use the greedy algorithm" << '\n';
             cout << "-sa | --simulated-annealing -> use the simulated annealing algorithm" << '\n';
             cout << "-h | --help -> print all available arguments (this message)" << '\n';
+            cout << '\n';
+            cout << "default execution for `make run` is ./main -o -f ./orlib/yn1.txt -g" << '\n';
             return 0;
         }
     }
