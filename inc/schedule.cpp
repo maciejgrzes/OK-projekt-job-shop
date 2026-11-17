@@ -114,16 +114,23 @@ void Schedule::print_results() const {
     }
 }
 
-void Schedule::get_solution(const Solution& solution, const Data& data) {
-    for (int j = 0; j < data.jobs; j++) {
-        for (int op = 0; op < data.machines; op++) {
-            int start = solution.start_times[j][op];
-            int duration = data.machine_time[j][op].second;
+void Schedule::get_solution(const std::vector<int>& seq, const Data& data) {
+    jobs.assign(data.jobs, std::vector<Scheduled_operation>(data.machines));
 
-            jobs[j][op].start = start;
-            jobs[j][op].end = start + duration;
-        }
+    std::vector<int> op_counter(data.jobs, 0), job_ready(data.jobs, 0);
+    int max_machine_id = 0;
+    for (int j = 0; j < data.jobs; j++)
+        for (int op = 0; op < data.machines; op++)
+            max_machine_id = std::max(max_machine_id, data.machine_time[j][op].first);
+    std::vector<int> machine_ready(max_machine_id + 1, 0);
+
+    for (int job : seq) {
+        int op = op_counter[job]++;
+        auto [machine, duration] = data.machine_time[job][op];
+        int start = std::max(machine_ready[machine], job_ready[job]);
+        int end = start + duration;
+        jobs[job][op] = { machine, start, end };
+        machine_ready[machine] = job_ready[job] = end;
     }
-
     calculate_makespan();
 }

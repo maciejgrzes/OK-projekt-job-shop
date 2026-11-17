@@ -1,5 +1,5 @@
 #pragma once
 #include "../file.hpp"
-#include "sa.hpp"
+#include "../schedule.hpp"
 
-Solution greedy(const Data& data);
+Schedule greedy(const Data& data, std::vector<int>* sequence_out = nullptr);

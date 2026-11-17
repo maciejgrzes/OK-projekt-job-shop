@@ -62,32 +62,19 @@ int main (int argc, char* argv[]) {
         return 1;
     }
 
-    Solution solution;
-
     Schedule schedule(data);
 
-
     if (alg == algorithm::GREEDY) {
-        solution = greedy(data);
+        schedule = greedy(data);
     } else if (alg == algorithm::SA) {
-        solution = simulated_annealing(data);
+        schedule = simulated_annealing(data, 180);
     } else {
         cerr << "Invalid algorithm flag" << '\n'; 
         return 1;
     }
 
-    schedule.get_solution(solution, data);
-    schedule.calculate_makespan();
-
     if (!schedule.is_valid(data)) {
         cerr << "Invalid schedule" << '\n';
-        return 1;
-    }
-
-    if (schedule.makespan != solution.makespan) {
-        cerr << "ERROR: Makespan mismatch!\n";
-        cerr << "Algorithm: " << solution.makespan << "\n";
-        cerr << "Schedule: " << schedule.makespan << "\n";
         return 1;
     }
 

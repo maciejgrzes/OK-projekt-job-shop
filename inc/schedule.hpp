@@ -1,6 +1,5 @@
 #pragma once
 #include "file.hpp"
-#include "varya/sa.hpp"
 #include <vector>
 
 struct Scheduled_operation {
@@ -24,5 +23,5 @@ struct Schedule {
     // Print the schedule to standard output
     void print_results() const;
 
-    void get_solution(const Solution& solution, const Data& data);
+    void get_solution(const std::vector<int>& seq, const Data& data);
 };

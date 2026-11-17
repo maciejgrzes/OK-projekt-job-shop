@@ -1,95 +1,63 @@
 #include "greedy.hpp"
 #include "../file.hpp"
-#include "sa.hpp"
+#include "../schedule.hpp"
 #include <cstdlib>
 #include <vector>
+#include <queue>
 #include <algorithm>
 #include <iostream>
-#include <chrono>
 
 using namespace std;
 
-Solution greedy(const Data& data) {
-    auto start_clock = chrono::high_resolution_clock::now();
+Schedule greedy(const Data& data, std::vector<int>* sequence_out) {
+    const int num_jobs = data.jobs;
+    const int num_machines = data.machines;
 
-    int num_jobs = data.jobs;
-    int num_machines = data.machines;
-
-    if(num_jobs == 0 || num_machines == 0) {
-        cerr << "No data to process!\n";
-        exit(1);
+    if (num_jobs == 0 || num_machines == 0) {
+        std::cerr << "No data to process!\n";
+        std::exit(1);
     }
 
-    vector<int> next_op(num_jobs, 0);
+    Schedule schedule(data);
+    schedule.jobs.assign(num_jobs, std::vector<Scheduled_operation>(num_machines));
 
     int max_machine_id = 0;
+    std::priority_queue<std::pair<int, int>> pq;
     for (int j = 0; j < num_jobs; j++) {
+        int total = 0;
         for (int op = 0; op < num_machines; op++) {
-            max_machine_id = max(max_machine_id, data.machine_time[j][op].first);
+            max_machine_id = std::max(max_machine_id, data.machine_time[j][op].first);
+            total += data.machine_time[j][op].second;
         }
+        pq.push({ total, j });
     }
 
-    vector<int> machine_ready_time(max_machine_id + 1, 0);
-    vector<int> job_ready_time(num_jobs, 0);
-    vector<vector<int>> start_times(num_jobs, vector<int>(num_machines, 0));
+    std::vector<int> machine_ready(max_machine_id + 1, 0);
+    std::vector<int> job_ready(num_jobs, 0);
+    std::vector<int> next_op(num_jobs, 0);
 
-    int total_operations = num_jobs * num_machines;
-    int scheduled_operations = 0;
-
-    vector<int> sequence;
-    sequence.reserve(total_operations);
-
-    while (scheduled_operations < total_operations){
-        int chosen_job = -1;
-        int best_metric = 1e9; //for priority
-
-        for (int j = 0; j < num_jobs; j++) {
-            if (next_op[j] < num_machines) {
-                int duration = data.machine_time[j][next_op[j]].second;
-
-                //priority rule SPT
-                if (duration < best_metric) {
-                    best_metric = duration;
-                    chosen_job = j;
-                }
-            }
-        }
-
-        if (chosen_job == -1) break;
-
-        int op = next_op[chosen_job];
-        int machine = data.machine_time[chosen_job][op].first;
-        int duration = data.machine_time[chosen_job][op].second;
-
-        //earliest possible start time
-        int start_time = max(machine_ready_time[machine], job_ready_time[chosen_job]);
-        int finish_time = start_time + duration;
-
-        start_times[chosen_job][op] = start_time;
-
-        //updating machine availability
-        machine_ready_time[machine] = finish_time;
-        job_ready_time[chosen_job] = finish_time;
-        next_op[chosen_job]++;
-        scheduled_operations++;
-        sequence.push_back(chosen_job);
+    if (sequence_out) {
+        sequence_out->clear();
+        sequence_out->reserve(num_jobs * num_machines);
     }
 
-    auto stop_clock = chrono::high_resolution_clock::now();
-    chrono::duration<double, milli> elapsed = stop_clock - start_clock;
+    while (!pq.empty()) {
+        auto [remaining, job] = pq.top();
+        pq.pop();
 
-    Solution solution;
+        int op = next_op[job]++;
+        auto [machine, duration] = data.machine_time[job][op];
 
-    solution.makespan = 0;
+        int start = std::max(machine_ready[machine], job_ready[job]);
+        int end = start + duration;
+        schedule.jobs[job][op] = { machine, start, end };
+        machine_ready[machine] = job_ready[job] = end;
 
-    for (int j = 0; j < num_jobs; j++) {
-        solution.makespan = max(solution.makespan, job_ready_time[j]);
+        if (sequence_out) sequence_out->push_back(job);
+        if (next_op[job] < num_machines)
+            pq.push({ remaining - duration, job });
     }
 
-    solution.start_times = start_times;
-    solution.sequence = sequence;
-
-    return solution;
-
+    schedule.calculate_makespan();
+    return schedule;
 }
-

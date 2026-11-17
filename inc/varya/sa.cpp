@@ -1,4 +1,5 @@
 #include "../file.hpp"
+#include "greedy.hpp"
 #include "sa.hpp"
 #include <vector>
 #include <cmath>
@@ -8,40 +9,14 @@
 
 using namespace std;
 
-Solution create_sequence(const Data& data) {
-    Solution sol;
-    sol.sequence.reserve(data.jobs * data.machines);
-
-    for (int j = 0; j < data.jobs; j++) {
-        for (int op = 0; op < data.machines; op++) {
-            sol.sequence.push_back(j);
-        }
-    }
-    return sol;
-}
-
-//decoder
-void evaluate(Solution& sol, const Data& data) {
-    int num_jobs = data.jobs;
-    int num_machines = data.machines;
-
-    sol.start_times.assign(num_jobs, vector<int>(num_machines, 0));
-
-    vector<int> op_counter(num_jobs, 0);
-
-    //looking for max id
-    int max_machine_id = 0;
-    for (int j = 0; j < num_jobs; j++) {
-        for (int op = 0; op < num_machines; op++) {
-            max_machine_id = max(max_machine_id, data.machine_time[j][op].first);
-        }
-    }
-
+int evaluate(const vector<int>& sequence, const Data& data, int max_machine_id) {
+    vector<int> op_counter(data.jobs, 0);
     vector<int> machine_ready_time(max_machine_id + 1, 0);
-    vector<int> job_ready_time(num_jobs, 0);
+    vector<int> job_ready_time(data.jobs, 0);
 
-    for (int job_id : sol.sequence) {
-        int op = op_counter[job_id];
+    int makespan = 0;
+    for (int job_id : sequence) {
+        int op = op_counter[job_id]++;
 
         int machine = data.machine_time[job_id][op].first;
         int duration = data.machine_time[job_id][op].second;
@@ -49,77 +24,73 @@ void evaluate(Solution& sol, const Data& data) {
         int start_time = max(machine_ready_time[machine], job_ready_time[job_id]);
         int finish_time = start_time + duration;
 
-        sol.start_times[job_id][op] = start_time;
         machine_ready_time[machine] = finish_time;
         job_ready_time[job_id] = finish_time;
-
-        op_counter[job_id]++;
+        makespan = max(makespan, finish_time);
     }
-
-    sol.makespan = 0;
-    for (int j = 0; j < num_jobs; j++) {
-        sol.makespan = max(sol.makespan, job_ready_time[j]);
-    }
+    return makespan;
 }
 
+Schedule simulated_annealing(const Data& data, double time_limit_s) {
+    auto start_clock = chrono::steady_clock::now();
 
+    // start from greedy
+    vector<int> current_seq;
+    Schedule greedy_schedule = greedy(data, &current_seq);
 
-Solution simulated_annealing(const Data& data){
-    auto start_clock = chrono::high_resolution_clock::now();
+    int max_machine_id = 0;
+    for (int j = 0; j < data.jobs; j++)
+        for (int op = 0; op < data.machines; op++)
+            max_machine_id = max(max_machine_id, data.machine_time[j][op].first);
 
-    //podkluczic greedy!!!!!
-    Solution current_sol;
-    for (int j = 0; j < data.jobs; j++) {
-        for (int op = 0; op < data.machines; op++) {
-            current_sol.sequence.push_back(j);
-        }
-    }
+    int current_mk = greedy_schedule.makespan;
+    vector<int> best_seq = current_seq;
+    int best_mk = current_mk;
 
-    evaluate(current_sol, data);
-    Solution best_sol = current_sol;
-
-    //initial temperature
-    double temperature = 1000.0;
-    double cooling_rate = 0.995;
-    double min_temperature = 1e-3;
+    // temperature
+    double start_temperature = 30.0;
+    double min_temperature = 0.5;
+    double temperature = start_temperature;
 
     random_device rd;
     mt19937 gen(rd());
-    uniform_int_distribution<> dis(0, current_sol.sequence.size() -1);
-    uniform_int_distribution<> real_dis(0.0, 1.0);
+    uniform_int_distribution<> dis(0, current_seq.size() - 1);
+    uniform_real_distribution<> real_dis(0.0, 1.0);
 
-    //SA
-    while(temperature > min_temperature){
+    // SA
+    long long iter = 0;
+    while (true) {
+        // temperature follows the clock, so the whole time limit is used
+        if ((iter++ & 255) == 0) {
+            double frac = chrono::duration<double>(chrono::steady_clock::now() - start_clock).count() / time_limit_s;
+            if (frac >= 1.0) break;
+            temperature = start_temperature * pow(min_temperature / start_temperature, frac);
+        }
 
-        //neighbours
-        Solution neighbour = current_sol;
+        // neighbour: swap in place, undo if rejected (no copying)
         int idx1 = dis(gen);
         int idx2 = dis(gen);
-        while (idx1 == idx2) {
-            idx2 = dis(gen);
-        }
-        swap(neighbour.sequence[idx1], neighbour.sequence[idx2]);
+        if (current_seq[idx1] == current_seq[idx2]) continue;
 
-        evaluate(neighbour, data);
-
-        int delta = neighbour.makespan - current_sol.makespan;
+        swap(current_seq[idx1], current_seq[idx2]);
+        int new_mk = evaluate(current_seq, data, max_machine_id);
+        int delta = new_mk - current_mk;
 
         if (delta < 0 || real_dis(gen) < exp(-delta / temperature)) {
-            current_sol = neighbour;
+            current_mk = new_mk;
 
-            //the best solution
-            if (current_sol.makespan < best_sol.makespan) {
-                best_sol = current_sol;
+            if (current_mk < best_mk) {
+                best_mk = current_mk;
+                best_seq = current_seq;
             }
+        } else {
+            swap(current_seq[idx1], current_seq[idx2]);
         }
-
-        //temperature drop :)
-        temperature *= cooling_rate;
     }
 
-    auto stop_clock = chrono::high_resolution_clock::now();
-    chrono::duration<double, milli> elapsed = stop_clock - start_clock;
+    if (best_mk >= greedy_schedule.makespan) return greedy_schedule;
 
-    //results
-    return best_sol;
+    Schedule schedule(data);
+    schedule.get_solution(best_seq, data);
+    return schedule;
 }

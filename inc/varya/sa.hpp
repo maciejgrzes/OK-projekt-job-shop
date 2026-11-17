@@ -1,11 +1,5 @@
 #pragma once
 #include "../file.hpp"
-#include <vector>
+#include "../schedule.hpp"
 
-struct Solution {
-    std::vector<int> sequence;
-    int makespan = 0;
-    std::vector<std::vector<int>> start_times;
-};
-
-Solution simulated_annealing(const Data& data);
+Schedule simulated_annealing(const Data& data, double time_limit_s = 280.0);
