@@ -55,7 +55,7 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
     random_device rd;
     mt19937 gen(rd());
     uniform_int_distribution<> dis(0, current_seq.size() - 1);
-    uniform_real_distribution<> real_dis(0.0, 1.0);
+    uniform_real_distribution<double> real_dis(0.0, 1.0);
 
     // SA
     long long iter = 0;
