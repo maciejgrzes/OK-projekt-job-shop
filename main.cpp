@@ -3,9 +3,11 @@
 #include "inc/varya/greedy.hpp"
 #include "inc/varya/sa.hpp"
 #include <fstream>
+#include <chrono>
 #include <iostream>
 #include <string>
 using namespace std;
+using namespace std::chrono;
 
 enum class data_format {ORLIB, TAILLARD};
 enum class algorithm {GREEDY, SA};
@@ -45,11 +47,13 @@ int main (int argc, char* argv[]) {
             cout << "-g | --greedy -> use the greedy algorithm" << '\n';
             cout << "-sa | --simulated-annealing -> use the simulated annealing algorithm" << '\n';
             cout << "-h | --help -> print all available arguments (this message)" << '\n';
+
             cout << '\n';
             cout << "default execution for `make run` is ./main -o -f ./orlib/yn1.txt -g" << '\n';
             return 0;
         }
     }
+
 
     Data data{};
 
@@ -65,9 +69,23 @@ int main (int argc, char* argv[]) {
     Schedule schedule(data);
 
     if (alg == algorithm::GREEDY) {
+        auto start = high_resolution_clock::now();
+
         schedule = greedy(data);
+
+        auto stop = high_resolution_clock::now();
+        auto duration = duration_cast<microseconds>(stop - start);
+
+        cout << "Time: " << duration << '\n';
     } else if (alg == algorithm::SA) {
-        schedule = simulated_annealing(data, 180);
+        auto start = high_resolution_clock::now();
+
+        schedule = simulated_annealing(data, 10);
+
+        auto stop = high_resolution_clock::now();
+        auto duration = duration_cast<microseconds>(stop - start);
+
+        cout << "Time: " << duration << '\n';
     } else {
         cerr << "Invalid algorithm flag" << '\n'; 
         return 1;

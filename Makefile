@@ -9,4 +9,4 @@ $(TARGET): $(SRCS)
 	$(CXX) $(CXXFLAGS) $(SRCS) -o $(TARGET)
 
 run: $(TARGET) 
-	./$(TARGET) -o -f ./orlib/yn1.txt -g
+	./$(TARGET) --help
