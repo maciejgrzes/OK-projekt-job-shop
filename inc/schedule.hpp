@@ -3,14 +3,14 @@
 #include <vector>
 
 struct Scheduled_operation {
-    int machine;
-    int start;
-    int end;
+    long long machine;
+    long long start;
+    long long end;
 };
 
 struct Schedule {
     std::vector<std::vector<Scheduled_operation>> jobs;
-    int makespan = 0;
+    long long makespan = 0;
 
     void calculate_makespan();
 

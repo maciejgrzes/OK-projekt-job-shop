@@ -3,11 +3,9 @@
 #include "inc/varya/greedy.hpp"
 #include "inc/varya/sa.hpp"
 #include <fstream>
-#include <chrono>
 #include <iostream>
 #include <string>
 using namespace std;
-using namespace std::chrono;
 
 enum class data_format {ORLIB, TAILLARD};
 enum class algorithm {GREEDY, SA};
@@ -69,29 +67,16 @@ int main (int argc, char* argv[]) {
     Schedule schedule(data);
 
     if (alg == algorithm::GREEDY) {
-        auto start = high_resolution_clock::now();
-
         schedule = greedy(data);
-
-        auto stop = high_resolution_clock::now();
-        auto duration = duration_cast<microseconds>(stop - start);
-
-        cout << "Time: " << duration << '\n';
     } else if (alg == algorithm::SA) {
-        auto start = high_resolution_clock::now();
-
-        schedule = simulated_annealing(data, 10);
-
-        auto stop = high_resolution_clock::now();
-        auto duration = duration_cast<microseconds>(stop - start);
-
-        cout << "Time: " << duration << '\n';
+        schedule = simulated_annealing(data, 1);
     } else {
         cerr << "Invalid algorithm flag" << '\n'; 
         return 1;
     }
 
     if (!schedule.is_valid(data)) {
+        schedule.print_results();
         cerr << "Invalid schedule" << '\n';
         return 1;
     }

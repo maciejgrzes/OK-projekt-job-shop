@@ -9,20 +9,20 @@
 
 using namespace std;
 
-int evaluate(const vector<int>& sequence, const Data& data, int max_machine_id) {
-    vector<int> op_counter(data.jobs, 0);
-    vector<int> machine_ready_time(max_machine_id + 1, 0);
-    vector<int> job_ready_time(data.jobs, 0);
+int evaluate(const vector<int>& sequence, const Data& data, long long max_machine_id) {
+    vector<long long> op_counter(data.jobs, 0);
+    vector<long long> machine_ready_time(max_machine_id + 1, 0);
+    vector<long long> job_ready_time(data.jobs, 0);
 
-    int makespan = 0;
-    for (int job_id : sequence) {
-        int op = op_counter[job_id]++;
+    long long makespan = 0;
+    for (long long job_id : sequence) {
+        long long op = op_counter[job_id]++;
 
-        int machine = data.machine_time[job_id][op].first;
-        int duration = data.machine_time[job_id][op].second;
+        long long machine = data.machine_time[job_id][op].first;
+        long long duration = data.machine_time[job_id][op].second;
 
-        int start_time = max(machine_ready_time[machine], job_ready_time[job_id]);
-        int finish_time = start_time + duration;
+        long long start_time = max(machine_ready_time[machine], job_ready_time[job_id]);
+        long long finish_time = start_time + duration;
 
         machine_ready_time[machine] = finish_time;
         job_ready_time[job_id] = finish_time;
@@ -38,14 +38,14 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
     vector<int> current_seq;
     Schedule greedy_schedule = greedy(data, &current_seq);
 
-    int max_machine_id = 0;
-    for (int j = 0; j < data.jobs; j++)
-        for (int op = 0; op < data.machines; op++)
+    long long max_machine_id = 0;
+    for (long long j = 0; j < data.jobs; j++)
+        for (long long op = 0; op < data.machines; op++)
             max_machine_id = max(max_machine_id, data.machine_time[j][op].first);
 
-    int current_mk = greedy_schedule.makespan;
+    long long current_mk = greedy_schedule.makespan;
     vector<int> best_seq = current_seq;
-    int best_mk = current_mk;
+    long long best_mk = current_mk;
 
     // temperature
     double start_temperature = 30.0;
@@ -68,13 +68,13 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
         }
 
         // neighbour: swap in place, undo if rejected (no copying)
-        int idx1 = dis(gen);
-        int idx2 = dis(gen);
+        long long idx1 = dis(gen);
+        long long idx2 = dis(gen);
         if (current_seq[idx1] == current_seq[idx2]) continue;
 
         swap(current_seq[idx1], current_seq[idx2]);
-        int new_mk = evaluate(current_seq, data, max_machine_id);
-        int delta = new_mk - current_mk;
+        long long new_mk = evaluate(current_seq, data, max_machine_id);
+        long long delta = new_mk - current_mk;
 
         if (delta < 0 || real_dis(gen) < exp(-delta / temperature)) {
             current_mk = new_mk;

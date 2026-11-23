@@ -24,7 +24,7 @@ void Data::get_data_orlib(string file_name, int num_jobs) {
     }
 
     machine_time.assign(
-        jobs, vector<pair<int, int>>(machines)
+        jobs, vector<pair<long long, long long>>(machines)
     );
 
     for (int j = 0; j < jobs; j++) {
@@ -113,7 +113,7 @@ void Data::get_data_taillard(string file_name, int num_jobs) {
     // Change the data format to match the orlib format 
     // so that both data sets can go into the same data structure
     machine_time.assign(
-        jobs, vector<pair<int, int>>(machines)
+        jobs, vector<pair<long long, long long>>(machines)
     );
 
     for (int j = 0; j < jobs; j++) {

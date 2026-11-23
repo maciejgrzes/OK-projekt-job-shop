@@ -118,7 +118,7 @@ void Schedule::get_solution(const std::vector<int>& seq, const Data& data) {
     jobs.assign(data.jobs, std::vector<Scheduled_operation>(data.machines));
 
     std::vector<int> op_counter(data.jobs, 0), job_ready(data.jobs, 0);
-    int max_machine_id = 0;
+    long long max_machine_id = 0;
     for (int j = 0; j < data.jobs; j++)
         for (int op = 0; op < data.machines; op++)
             max_machine_id = std::max(max_machine_id, data.machine_time[j][op].first);
