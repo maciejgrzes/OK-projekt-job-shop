@@ -9,7 +9,7 @@
 
 using namespace std;
 
-int evaluate(const vector<int>& sequence, const Data& data, long long max_machine_id) {
+int evaluate(const vector<long long>& sequence, const Data& data, long long max_machine_id) {
     vector<long long> op_counter(data.jobs, 0);
     vector<long long> machine_ready_time(max_machine_id + 1, 0);
     vector<long long> job_ready_time(data.jobs, 0);
@@ -35,7 +35,7 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
     auto start_clock = chrono::steady_clock::now();
 
     // start from greedy
-    vector<int> current_seq;
+    vector<long long> current_seq;
     Schedule greedy_schedule = greedy(data, &current_seq);
 
     long long max_machine_id = 0;
@@ -44,7 +44,7 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
             max_machine_id = max(max_machine_id, data.machine_time[j][op].first);
 
     long long current_mk = greedy_schedule.makespan;
-    vector<int> best_seq = current_seq;
+    vector<long long> best_seq = current_seq;
     long long best_mk = current_mk;
 
     // temperature

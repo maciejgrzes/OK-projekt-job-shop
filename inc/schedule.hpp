@@ -23,5 +23,5 @@ struct Schedule {
     // Print the schedule to standard output
     void print_results() const;
 
-    void get_solution(const std::vector<int>& seq, const Data& data);
+    void get_solution(const std::vector<long long>& seq, const Data& data);
 };

@@ -9,7 +9,7 @@
 
 using namespace std;
 
-Schedule greedy(const Data& data, std::vector<int>* sequence_out) {
+Schedule greedy(const Data& data, std::vector<long long>* sequence_out) {
     const int num_jobs = data.jobs;
     const int num_machines = data.machines;
 

@@ -2,4 +2,4 @@
 #include "../file.hpp"
 #include "../schedule.hpp"
 
-Schedule greedy(const Data& data, std::vector<int>* sequence_out = nullptr);
+Schedule greedy(const Data& data, std::vector<long long>* sequence_out = nullptr);
