@@ -114,19 +114,24 @@ void Schedule::print_results() const {
     }
 }
 
+// This method builds a schedule from a simple array of job ids
+// becouse SA only uses a single 1D vector for faster operations
 void Schedule::get_solution(const std::vector<long long>& seq, const Data& data) {
-    jobs.assign(data.jobs, std::vector<Scheduled_operation>(data.machines));
-
+    // Tracks which operation index comes next
     std::vector<long long> op_counter(data.jobs, 0), job_ready(data.jobs, 0);
+
+    // Finds the highest machine ID
     long long max_machine_id = 0;
     for (long long j = 0; j < data.jobs; j++)
         for (long long op = 0; op < data.machines; op++)
             max_machine_id = std::max(max_machine_id, data.machine_time[j][op].first);
+
     std::vector<long long> machine_ready(max_machine_id + 1, 0);
 
     for (long long job : seq) {
         long long op = op_counter[job]++;
         auto [machine, duration] = data.machine_time[job][op];
+        // Earliest legal start time
         long long start = std::max(machine_ready[machine], job_ready[job]);
         long long end = start + duration;
         jobs[job][op] = { machine, start, end };
