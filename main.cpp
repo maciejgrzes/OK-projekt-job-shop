@@ -47,7 +47,7 @@ int main (int argc, char* argv[]) {
             cout << "-h | --help -> print all available arguments (this message)" << '\n';
 
             cout << '\n';
-            cout << "default execution for `make run` is ./main -o -f ./orlib/yn1.txt -g" << '\n';
+            cout << "default execution for `make run` is ./main --help" << '\n';
             return 0;
         }
     }
