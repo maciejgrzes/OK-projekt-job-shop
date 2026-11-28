@@ -14,6 +14,8 @@ struct Schedule {
 
     void calculate_makespan();
 
+    Schedule() = default;
+
     // Create an empty schedule for the given data
     Schedule(const Data& data);
 
@@ -23,5 +25,6 @@ struct Schedule {
     // Print the schedule to standard output
     void print_results() const;
 
+    // Build a schedule from an array of job id's
     void get_solution(const std::vector<long long>& seq, const Data& data);
 };

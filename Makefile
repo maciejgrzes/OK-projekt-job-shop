@@ -1,5 +1,5 @@
 CXX = g++
-CXXFLAGS = -Wall -Wextra
+CXXFLAGS = -Wall -Wextra -O3
 
 TARGET = main
 
@@ -10,3 +10,6 @@ $(TARGET): $(SRCS)
 
 run: $(TARGET) 
 	./$(TARGET) --help
+
+clean:
+	rm $(TARGET)

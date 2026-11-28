@@ -1,7 +1,7 @@
 #include "file.hpp"
 #include <fstream>
-#include <string>
 #include <iostream>
+#include <string>
 using namespace std;
 
 void Data::get_data_orlib(string file_name, int num_jobs) {
@@ -29,7 +29,7 @@ void Data::get_data_orlib(string file_name, int num_jobs) {
 
     for (int j = 0; j < jobs; j++) {
         for (int op = 0; op < machines; op++) {
-            int machine_id, time_val;
+            long long machine_id, time_val;
             if (!(file >> machine_id >> time_val)) {
                 cerr << "Invalid or incomplete instance data\n";
                 return;
@@ -39,7 +39,6 @@ void Data::get_data_orlib(string file_name, int num_jobs) {
         }
     }
 }
-
 
 void Data::get_data_taillard(string file_name, int num_jobs) {
     ifstream file(file_name);
@@ -58,16 +57,12 @@ void Data::get_data_taillard(string file_name, int num_jobs) {
     getline(file >> ws, line);
 
     int file_jobs = jobs;
-    if (num_jobs > 0 && num_jobs < file_jobs){
-        jobs = num_jobs; //Limit 
+    if (num_jobs > 0 && num_jobs < file_jobs) {
+        jobs = num_jobs; // Limit
     }
 
-    vector<vector<int>> times(
-        jobs, vector<int>(machines)
-    );
-
-    vector<vector<int>> machine(
-        jobs, vector<int>(machines)
+    machine_time.assign(
+        jobs, vector<pair<long long, long long>>(machines)
     );
 
     string section;
@@ -80,7 +75,7 @@ void Data::get_data_taillard(string file_name, int num_jobs) {
 
     for (int j = 0; j < jobs; j++) {
         for (int op = 0; op < machines; op++) {
-            if (!(file >> times[j][op])) {
+            if (!(file >> machine_time[j][op].second)) {
                 cerr << "Failed to read processing times\n";
                 return;
             }
@@ -88,10 +83,10 @@ void Data::get_data_taillard(string file_name, int num_jobs) {
         getline(file, line); // consume the rest of this row
     }
 
-    // Skip remaining jobs if  we dont need to process them
-    for (int i = jobs; i < file_jobs; i++)
+    // Skip remaining jobs if we dont need to process them
+    for (int i = jobs; i < file_jobs; i++) {
         getline(file, line);
-
+    }
 
     file >> section; // Machines
 
@@ -102,26 +97,10 @@ void Data::get_data_taillard(string file_name, int num_jobs) {
 
     for (int j = 0; j < jobs; j++) {
         for (int op = 0; op < machines; op++) {
-            if (!(file >> machine[j][op])) {
+            if (!(file >> machine_time[j][op].first)) {
                 cerr << "Failed to read machine assignments\n";
                 return;
             }
-        }
-    }
-
-
-    // Change the data format to match the orlib format 
-    // so that both data sets can go into the same data structure
-    machine_time.assign(
-        jobs, vector<pair<long long, long long>>(machines)
-    );
-
-    for (int j = 0; j < jobs; j++) {
-        for (int op = 0; op < machines; op++) {
-            machine_time[j][op] = {
-                machine[j][op],
-                times[j][op]
-            };
         }
     }
 }

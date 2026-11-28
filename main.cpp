@@ -12,8 +12,8 @@ enum class algorithm {GREEDY, SA};
 
 int main (int argc, char* argv[]) {
 
-    data_format data_flag;
-    algorithm alg;
+    data_format data_flag = data_format::ORLIB;
+    algorithm alg = algorithm::GREEDY;
     string file_path = "";
     int num_of_jobs = 0;
 
@@ -64,7 +64,7 @@ int main (int argc, char* argv[]) {
         return 1;
     }
 
-    Schedule schedule(data);
+    Schedule schedule;
 
     if (alg == algorithm::GREEDY) {
         schedule = greedy(data);
