@@ -31,15 +31,18 @@ Schedule::Schedule(const Data& data) {
 }
 
 bool Schedule::is_valid(const Data& data) const {
+    // Ensure jobs and machines are not negative and that both 
+    // schedule jobs and input contain the exact expected number of jobs
     if (data.jobs < 0 || data.machines < 0 ||
         jobs.size() != static_cast<size_t>(data.jobs) ||
         data.machine_time.size() != static_cast<size_t>(data.jobs)) {
         return false;
     }
 
+    // Pre allocate the ops vector
     vector<Scheduled_operation> ops;
     if (data.jobs > 0 && data.machines > 0 && jobs[0].size() == static_cast<size_t>(data.machines)) {
-        ops.reserve(static_cast<size_t>(data.jobs) * static_cast<size_t>(data.machines));
+        ops.reserve(data.jobs * data.machines);
     }
 
     for (long long j = 0; j < data.jobs; j++) {
