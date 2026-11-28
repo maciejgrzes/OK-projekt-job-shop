@@ -31,21 +31,25 @@ Schedule::Schedule(const Data& data) {
 }
 
 bool Schedule::is_valid(const Data& data) const {
-    if (jobs.size() != static_cast<size_t>(data.jobs)) {
+    if (data.jobs < 0 || data.machines < 0 ||
+        jobs.size() != static_cast<size_t>(data.jobs) ||
+        data.machine_time.size() != static_cast<size_t>(data.jobs)) {
         return false;
     }
 
-    long long min_machine = 0;
-    long long max_machine = 0;
-    bool first_op = true;
+    vector<Scheduled_operation> ops;
+    if (data.jobs > 0 && data.machines > 0 && jobs[0].size() == static_cast<size_t>(data.machines)) {
+        ops.reserve(static_cast<size_t>(data.jobs) * static_cast<size_t>(data.machines));
+    }
 
-    for (int j = 0; j < data.jobs; j++) {
+    for (long long j = 0; j < data.jobs; j++) {
         // Every job must contain the expected number of operations
-        if (jobs[j].size() != static_cast<size_t>(data.machines)) {
+        if (jobs[j].size() != static_cast<size_t>(data.machines) ||
+            data.machine_time[j].size() != static_cast<size_t>(data.machines)) {
             return false;
         }
 
-        for (int op = 0; op < data.machines; op++) {
+        for (long long op = 0; op < data.machines; op++) {
             const auto& current = jobs[j][op];
 
             if (current.machine != data.machine_time[j][op].first) {
@@ -68,54 +72,22 @@ bool Schedule::is_valid(const Data& data) const {
                 return false;
             }
 
-            if (first_op) {
-                min_machine = max_machine = current.machine;
-                first_op = false;
-            } else {
-                min_machine = min(min_machine, current.machine);
-                max_machine = max(max_machine, current.machine);
-            }
+            ops.push_back(current);
         }
     }
 
-    if (first_op) {
-        return true;
-    }
+    // Order by machine number, then by start time (and end time for zero-duration ops).
+    sort(ops.begin(), ops.end(), [](const Scheduled_operation& a, const Scheduled_operation& b) {
+        if (a.machine != b.machine) return a.machine < b.machine;
+        if (a.start != b.start) return a.start < b.start;
+        return a.end < b.end;
+    });
 
-    // Group intervals by machine, sort by start time, and check for overlaps.
-    if (min_machine >= 0 && max_machine <= max<long long>(data.machines * 4, 1000000)) {
-        vector<size_t> counts(max_machine + 1, 0);
-        for (int j = 0; j < data.jobs; j++) {
-            for (int op = 0; op < data.machines; op++) {
-                counts[jobs[j][op].machine]++;
-            }
+    // Check that no two operations on the same machine overlap.
+    for (size_t i = 1; i < ops.size(); i++) {
+        if (ops[i].machine == ops[i - 1].machine && ops[i].start < ops[i - 1].end) {
+            return false;
         }
-
-        vector<vector<pair<long long, long long>>> by_machine(max_machine + 1);
-        for (long long m = 0; m <= max_machine; m++) {
-            by_machine[m].reserve(counts[m]);
-        }
-
-        for (int j = 0; j < data.jobs; j++) {
-            for (int op = 0; op < data.machines; op++) {
-                const auto& cur = jobs[j][op];
-                by_machine[cur.machine].push_back({cur.start, cur.end});
-            }
-        }
-
-        for (auto& intervals : by_machine) {
-            if (intervals.size() <= 1) continue;
-            sort(intervals.begin(), intervals.end());
-
-            long long max_end = intervals[0].second;
-            for (size_t i = 1; i < intervals.size(); i++) {
-                if (intervals[i].first < max_end) {
-                    return false;
-                }
-                max_end = max(max_end, intervals[i].second);
-            }
-        }
-        return true;
     }
 
     return true;
