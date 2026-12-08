@@ -6,13 +6,15 @@
 #include <algorithm>
 #include <chrono>
 #include <random>
+#include <iostream>
 
 using namespace std;
 
-int evaluate(const vector<long long>& sequence, const Data& data, long long max_machine_id) {
-    vector<long long> op_counter(data.jobs, 0);
-    vector<long long> machine_ready_time(max_machine_id + 1, 0);
-    vector<long long> job_ready_time(data.jobs, 0);
+long long evaluate(const vector<long long>& sequence, const Data& data, long long max_machine_id) {
+    static vector<long long> op_counter, machine_ready_time, job_ready_time;
+    op_counter.assign(data.jobs, 0);
+    machine_ready_time.assign(max_machine_id + 1, 0);
+    job_ready_time.assign(data.jobs, 0);
 
     long long makespan = 0;
     for (long long job_id : sequence) {
@@ -38,30 +40,31 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
     vector<long long> current_seq;
     Schedule greedy_schedule = greedy(data, &current_seq);
 
+
     long long max_machine_id = 0;
     for (long long j = 0; j < data.jobs; j++)
         for (long long op = 0; op < data.machines; op++)
             max_machine_id = max(max_machine_id, data.machine_time[j][op].first);
+
 
     long long current_mk = greedy_schedule.makespan;
     vector<long long> best_seq = current_seq;
     long long best_mk = current_mk;
 
     // temperature
-    double start_temperature = 30.0;
-    double min_temperature = 0.5;
+    double start_temperature = 0.02 * current_mk;
+    double min_temperature = 0.01 * start_temperature;
     double temperature = start_temperature;
 
-    random_device rd;
-    mt19937 gen(rd());
-    uniform_int_distribution<> dis(0, current_seq.size() - 1);
+    mt19937 gen(777);
+    uniform_int_distribution<long long> dis(0, current_seq.size() - 1);
     uniform_real_distribution<double> real_dis(0.0, 1.0);
 
     // SA
     long long iter = 0;
     while (true) {
         // temperature follows the clock, so the whole time limit is used
-        if ((iter++ & 255) == 0) {
+        if ((iter++ % 16) == 0) {
             double frac = chrono::duration<double>(chrono::steady_clock::now() - start_clock).count() / time_limit_s;
             if (frac >= 1.0) break;
             temperature = start_temperature * pow(min_temperature / start_temperature, frac);
