@@ -52,11 +52,16 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
     long long best_mk = current_mk;
 
     // temperature
-    double start_temperature = 0.02 * current_mk;
-    double min_temperature = 0.01 * start_temperature;
+    double clamped_time = clamp(time_limit_s, 1.0, 300.0);
+
+    double ratio = (sqrt(clamped_time) - 1.0) / (sqrt(300.0) - 1.0);
+    double start_temperature = 1.0 + 29.0 * ratio;
+
+    double min_temperature = 0.01;
     double temperature = start_temperature;
 
-    mt19937 gen(777);
+    random_device rd;
+    mt19937 gen(rd());
     uniform_int_distribution<long long> dis(0, current_seq.size() - 1);
     uniform_real_distribution<double> real_dis(0.0, 1.0);
 
@@ -89,6 +94,7 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
         } else {
             swap(current_seq[idx1], current_seq[idx2]);
         }
+        cout << best_mk << '\n';
     }
 
     if (best_mk >= greedy_schedule.makespan) return greedy_schedule;
