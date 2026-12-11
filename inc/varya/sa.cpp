@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <chrono>
 #include <random>
-#include <iostream>
 
 using namespace std;
 
@@ -94,7 +93,6 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
         } else {
             swap(current_seq[idx1], current_seq[idx2]);
         }
-        cout << best_mk << '\n';
     }
 
     if (best_mk >= greedy_schedule.makespan) return greedy_schedule;

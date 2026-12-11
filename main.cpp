@@ -44,10 +44,10 @@ int main (int argc, char* argv[]) {
             num_of_jobs = stoi(argv[i+1]);
 
         } else if ( ( string(argv[i]) == "-ls" || string(argv[i]) == "--limit-s" ) && i + 1 <= argc) {
-            time_limit_s = stod(argv[i+1]);
+            time_limit_s = stod(argv[i+1]) > 300.0 ? 300.0 : stod(argv[i+1]);
 
         } else if ( ( string(argv[i]) == "-lm" || string(argv[i]) == "--limit-m" ) && i + 1 <= argc) {
-            time_limit_s = 60 * stod(argv[i+1]);
+            time_limit_s = 60 * stod(argv[i+1]) > 300.0 ? 300 : 60 * stod(argv[i+1]);
 
         } else if (string(argv[i]) == "-h" || string(argv[i]) == "--help") {
             cout << "arguments:" << '\n';
@@ -69,6 +69,7 @@ int main (int argc, char* argv[]) {
         }
     }
 
+    cout << time_limit_s << '\n';
 
     Data data{};
 
@@ -98,7 +99,6 @@ int main (int argc, char* argv[]) {
         return 1;
     }
 
-    // schedule.print_results();
-    cout << schedule.makespan << '\n';
+    schedule.print_results();
     return 0;
 }
