@@ -57,7 +57,7 @@ Schedule simulated_annealing(const Data& data, double time_limit_s) {
     double ratio = (sqrt(clamped_time) - 1.0) / (sqrt(300.0) - 1.0);
     double start_temperature = 1.0 + 29.0 * ratio;
 
-    double min_temperature = 0.01;
+    double min_temperature = 0.5;
     double temperature = start_temperature;
 
     random_device rd;
